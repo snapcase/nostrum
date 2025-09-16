@@ -16,7 +16,8 @@ defmodule Nostrum.Struct.Message do
     Component,
     Poll,
     Reaction,
-    Reference
+    Reference,
+    Snapshot
   }
 
   alias Nostrum.{Snowflake, Util}
@@ -41,6 +42,7 @@ defmodule Nostrum.Struct.Message do
     :mention_channels,
     :mentions,
     :message_reference,
+    :message_snapshots,
     :nonce,
     :pinned,
     :poll,
@@ -204,6 +206,12 @@ defmodule Nostrum.Struct.Message do
   @type message_reference :: Reference.t() | nil
 
   @typedoc """
+  The message associated with the `message_reference`.
+  This is a minimal subset of fields in a message (e.g. author is excluded.)
+  """
+  @type message_snapshots :: Snapshot.t() | nil
+
+  @typedoc """
   The message associated with the `:message_reference`
 
   This field is only returned for messages with a `type: 19` (Reply). If the message is a reply but the`:referenced_message` field is not present, the backend did not attempt to fetch the message that was being replied to,so its state is unknown. If the field exists but is `nil`, the referenced message was deleted.
@@ -234,6 +242,7 @@ defmodule Nostrum.Struct.Message do
           mention_roles: mention_roles,
           mentions: mentions,
           message_reference: message_reference,
+          message_snapshots: message_snapshots,
           nonce: nonce,
           pinned: pinned,
           poll: poll,
@@ -269,6 +278,7 @@ defmodule Nostrum.Struct.Message do
       |> Map.update(:mention_roles, nil, &Util.cast(&1, {:list, Snowflake}))
       |> Map.update(:mentions, nil, &Util.cast(&1, {:list, {:struct, User}}))
       |> Map.update(:message_reference, nil, &Util.cast(&1, {:struct, Reference}))
+      |> Map.update(:message_snapshots, nil, &Util.cast(&1, {:list, {:struct, Snapshot}}))
       |> Map.update(:nonce, nil, &Util.cast(&1, Snowflake))
       |> Map.update(:poll, nil, &Util.cast(&1, {:struct, Poll}))
       |> Map.update(:reactions, nil, &Util.cast(&1, {:list, {:struct, Reaction}}))
